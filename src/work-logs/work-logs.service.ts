@@ -135,16 +135,22 @@ export class WorkLogsService {
             category?: string;
             startDate?: string;
             endDate?: string;
+            status?: string;
             page?: number;
             limit?: number;
         },
     ) {
         const { workerId, projectId, category, startDate, endDate } = filters;
+        // Ignore unknown values instead of failing the query
+        const status = Object.values(WorkLogStatus).includes(filters.status as WorkLogStatus)
+            ? (filters.status as WorkLogStatus)
+            : undefined;
         const page = Math.max(1, filters.page ?? 1);
         const limit = Math.min(100, Math.max(1, filters.limit ?? 20));
         const skip = (page - 1) * limit;
 
         const where: any = {
+            ...(status && { status }),
             workSession: {
                 project: { contractorId },
                 ...(workerId && { workerId }),

@@ -83,6 +83,7 @@ export class WorkLogsController {
     @ApiQuery({ name: 'category', required: false, type: String, description: 'Filter by work category name' })
     @ApiQuery({ name: 'startDate', required: false, type: String, example: '2026-03-01', description: 'Start of date range (inclusive)' })
     @ApiQuery({ name: 'endDate', required: false, type: String, example: '2026-03-31', description: 'End of date range (inclusive)' })
+    @ApiQuery({ name: 'status', required: false, enum: ['PENDING', 'APPROVED', 'REJECTED'], description: 'Filter by sign-off status' })
     @ApiQuery({ name: 'page', required: false, type: Number, example: 1, description: 'Page number (default: 1)' })
     @ApiQuery({ name: 'limit', required: false, type: Number, example: 20, description: 'Items per page (default: 20, max: 100)' })
     async getContractorLogs(
@@ -92,6 +93,7 @@ export class WorkLogsController {
         @Query('category') category?: string,
         @Query('startDate') startDate?: string,
         @Query('endDate') endDate?: string,
+        @Query('status') status?: string,
         @Query('page') page?: string,
         @Query('limit') limit?: string,
     ) {
@@ -101,6 +103,7 @@ export class WorkLogsController {
             category,
             startDate,
             endDate,
+            status,
             page: page ? parseInt(page, 10) : undefined,
             limit: limit ? parseInt(limit, 10) : undefined,
         });

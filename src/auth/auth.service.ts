@@ -23,6 +23,18 @@ export class AuthService {
         return null;
     }
 
+    /**
+     * Workers don't choose a currency — they're paid in their contractor's.
+     * Their own User.currency is never set (defaults to USD), so resolve it here.
+     */
+    private async effectiveCurrency(user: any) {
+        if (user?.role === Role.WORKER && user?.contractorId) {
+            const contractor = await this.usersService.findOneById(user.contractorId);
+            if (contractor?.currency) return contractor.currency;
+        }
+        return user?.currency;
+    }
+
     async login(user: any) {
         await this.attendanceService.logLogin(user.id);
         const payload = { sub: user.id, email: user.email, role: user.role };
@@ -39,7 +51,7 @@ export class AuthService {
                 name: user.name,
                 role: user.role,
                 image: user.image,
-                currency: user.currency,
+                currency: await this.effectiveCurrency(user),
                 companyName: user.companyName,
                 companyLogo: user.companyLogo,
                 companyAddress: user.companyAddress,
@@ -94,6 +106,7 @@ export class AuthService {
         }
 
         const user = await this.usersService.update(userId, updateData);
-        return this.usersService.removePassword(user);
+        const result: any = this.usersService.removePassword(user);
+        return { ...result, currency: await this.effectiveCurrency(user) };
     }
 }
